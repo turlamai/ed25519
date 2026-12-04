@@ -111,7 +111,7 @@ and acceptable for license and update verification. The brief's CI budget
 Run the reproducible benchmark from an installed package:
 
 ```sh
-racket -l ed25519-test/benchmark -m -- --samples 100 --warmup 10
+racket -l ed25519-test/benchmark -- --samples 100 --warmup 10
 ```
 
 It reports p50/p95 wall-clock milliseconds for key derivation, signing and
