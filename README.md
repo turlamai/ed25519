@@ -110,6 +110,12 @@ and acceptable for license and update verification. The brief's CI budget
 
 ## Compatibility
 
+- The offline test suite includes a pinned 210-case Project Wycheproof
+  corpus (117 valid, 64 invalid, 29 policy-dependent). Wrong lengths
+  exercise contract errors; small-order keys are rejected and mixed-order
+  cases follow the cofactorless equation. This is regression coverage,
+  not a claim of identical edge-case policy across providers.
+
 - All RFC 8032 §7.1 test vectors pass byte-for-byte (public keys,
   signatures, verification).
 - 1000+ randomized cross-validation cases against OpenSSL 3 (`pkeyutl
