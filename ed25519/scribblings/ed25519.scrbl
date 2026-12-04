@@ -24,7 +24,7 @@ Ed25519 signing and verification still work in any Racket environment.
     RFC 8032 section 7.1 test vectors plus byte-for-byte cross-validation
     against OpenSSL 3.}
   @item{It is @emph{not} constant time. Verification of public data is
-    safe anywhere; production @emph{key holders} should prefer a native
+    the intended use; production @emph{key holders} should prefer a native
     provider (see @secref["ed25519-security"]).}
 ]
 
@@ -54,9 +54,10 @@ not the 64-byte expanded form.
 
 @defstruct*[ed25519-keypair ([public bytes?] [secret bytes?])]{
   A public/secret key pair. @racket[public] is exactly 32 bytes; the
-  @racket[secret] field is the 32-byte RFC 8032 seed. The structure is
-  transparent: treat the @racket[secret] field with the same care as any
-  private key material.
+  @racket[secret] field is the 32-byte RFC 8032 seed. The structure remains
+  transparent for matching and accessors, but its default printed form
+  omits both fields. Reflection and explicit accessors still expose the
+  secret field; treat it as private key material.
 }
 
 @defproc[(generate-keypair) ed25519-keypair?]{
@@ -130,8 +131,10 @@ not the 64-byte expanded form.
   @item{@bold{This package signs, it does not encrypt.} Ed25519 is a
     signature scheme; it provides no confidentiality and no key
     agreement.}
-  @item{@bold{Secrets are ordinary byte strings.} Transparent structures
-    can print secret seeds; keep them out of logs and error messages.}
+  @item{@bold{Secrets are ordinary byte strings.} The keypair's default
+    printed form is redacted and invalid seed diagnostics omit the input.
+    Explicit accessors and reflection still expose secrets; keep them out
+    of logs and error messages.}
 ]
 
 @bold{Provenance.} The algorithm follows RFC 8032 section 5.1 directly,

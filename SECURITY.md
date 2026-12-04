@@ -17,7 +17,7 @@ fixes land on `main` and are released as a patch version.
 
 - **Not constant time.** Racket bignum arithmetic leaks timing and cache
   information. This implementation makes no side-channel resistance
-  claim. Verification of public data is safe in any environment.
+  claim. Verification of public data is the intended use, not a blanket safety guarantee.
   Sign with this package only where attackers cannot measure signing
   time of high-value keys; production issuers should prefer a native
   provider (OpenSSL 3, libsodium, Nettle) and treat this package as the
@@ -33,8 +33,10 @@ fixes land on `main` and are released as a patch version.
 - **Randomness.** `generate-keypair` uses the operating system entropy
   source via `racket/random`. Keys are only as strong as the host OS.
 - **No memory locking.** Secret seeds are ordinary Racket byte strings;
-  copies may persist in the GC heap. Keep secrets out of logs, stack
-  traces, and printed structures.
+  copies may persist in the GC heap. Keypair printing is redacted and invalid
+  seed diagnostics omit the value, but explicit accessors, reflection and
+  debugging tools can still expose secrets. Keep secrets out of logs and
+  stack traces.
 
 ## Supported versions
 

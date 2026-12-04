@@ -2,7 +2,7 @@
 
 (define name "ed25519")
 (define collection 'multi)
-(define version "0.1")
+(define version "0.1.1")
 (define pkg-desc
   "Pure-Racket Ed25519 signatures, validated against RFC 8032 and OpenSSL 3")
 (define pkg-authors '(turlamai))

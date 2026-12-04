@@ -8,7 +8,8 @@ tools.
 `ed25519` implements Ed25519 exactly as specified in
 [RFC 8032](https://www.rfc-editor.org/rfc/rfc8032) using only pure Racket
 bignum arithmetic. Signatures are byte-for-byte interoperable with OpenSSL 3,
-libsodium, and every other Ed25519 implementation.
+and other conforming Ed25519 implementations for valid signatures. Edge-case
+verification policies can differ between providers.
 
 ## Install
 
@@ -48,7 +49,7 @@ not a replacement for native cryptography:
    sign and verify without native dependencies.
 
 Verification of public data (update manifests, license proofs, signed
-attestations) is safe to do with this package everywhere. Production
+attestations) is the intended use of this package. Production
 *issuers* holding private keys should prefer a native provider; if they
 must use this package, see the security note below.
 
@@ -64,13 +65,19 @@ must use this package, see the security note below.
 | `verify message signature public` | `bytes? 64 bytes 32 bytes -> boolean?` |
 | `public-key-length` / `secret-key-length` / `signature-length` | `32` / `32` / `64` |
 
-`verify` never raises on untrusted input: tampered messages or signatures,
+For byte-string arguments of the required lengths, `verify` returns `#f`
+on cryptographic failure: tampered messages or signatures,
 wrong keys, non-canonical encodings (`y >= p`, non-canonical sign, points
 off the curve), non-canonical scalars (`S >= L`), and small-order public
 keys all return `#f`. Wrong argument types or lengths raise
-`exn:fail:contract`. Verification is cofactorless, matching OpenSSL 3.
+`exn:fail:contract`. Verification uses the cofactorless equation and rejects small-order public
+keys. Validate type and length before calling with untrusted data.
 
 ## Security
+
+- Keypairs use a redacted default printer; explicit accessors and reflection
+  still expose the seed. Invalid seed diagnostics omit the supplied value.
+  This is accidental-disclosure protection, not secure memory storage.
 
 - **Not constant time.** Racket bignum arithmetic leaks timing
   information. Do not use this package where attackers can measure
@@ -101,7 +108,23 @@ Correctness first, speed second: this is far slower than native providers
 and acceptable for license and update verification. The brief's CI budget
 (sign < 500 ms, verify < 250 ms) is met with a wide margin.
 
+Run the reproducible benchmark from an installed package:
+
+```sh
+racket -l ed25519-test/benchmark -- --samples 100 --warmup 10
+```
+
+It reports p50/p95 wall-clock milliseconds for key derivation, signing and
+verification using synthetic inputs. Compare results on the same host;
+these timings do not establish constant-time behavior.
+
 ## Compatibility
+
+- The offline test suite includes a pinned 210-case Project Wycheproof
+  corpus (117 valid, 64 invalid, 29 policy-dependent). Wrong lengths
+  exercise contract errors; small-order keys are rejected and mixed-order
+  cases follow the cofactorless equation. This is regression coverage,
+  not a claim of identical edge-case policy across providers.
 
 - All RFC 8032 §7.1 test vectors pass byte-for-byte (public keys,
   signatures, verification).
