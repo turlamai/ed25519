@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-04
+
 ### Fixed
 
 - Isolate shipped tests in the `ed25519-test` collection and declare their package dependencies.
@@ -37,5 +39,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   signatures; negative, property, and fuzz test suites.
 - Scribble documentation with executable examples.
 
-[Unreleased]: https://github.com/turlamai/ed25519/compare/v0.1...HEAD
+[Unreleased]: https://github.com/turlamai/ed25519/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/turlamai/ed25519/compare/v0.1...v0.1.1
 [0.1]: https://github.com/turlamai/ed25519/releases/tag/v0.1
