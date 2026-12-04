@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Independent SHA-512 known-answer and padding/block-boundary tests.
+- Pinned 210-case Wycheproof Ed25519 corpus, with explicit handling of malformed lengths, small-order keys and mixed-order verification policy.
 - Regression tests for keypair printing, malformed seeds and struct API compatibility.
 
 ## [0.1] - 2026-11-04
