@@ -27,14 +27,24 @@
 (define secret-key-length 32)
 (define signature-length 64)
 
-(struct ed25519-keypair (public secret) #:transparent)
+;; Preserve the public struct API and structural equality, but do not print
+;; either field by default: even the exported constructor accepts arbitrary
+;; values. Reflection and explicit accessors still expose the secret.
+(struct ed25519-keypair (public secret)
+  #:transparent
+  #:property prop:custom-write
+  (lambda (_kp out _mode)
+    (display "#<ed25519-keypair>" out)))
 
 ;; --- argument checking -------------------------------------------------
 
 ;; Contract violations raise exn:fail:contract with descriptive messages.
 (define (check-seed who v)
   (unless (and (bytes? v) (= secret-key-length (bytes-length v)))
-    (raise-argument-error who "32-byte secret seed (bytes)" v))
+    (raise-arguments-error who "expected a 32-byte secret seed (bytes)"
+                           "received" (if (bytes? v)
+                                          (format "~a bytes" (bytes-length v))
+                                          "non-bytes value")))
   v)
 
 (define (check-public who v)
@@ -81,7 +91,7 @@
   (point->bytes (pt-scalar-mult a base-point)))
 
 ;; Deterministic Ed25519 signature: the same message and seed always
-;; produce the same 64 bytes (RFC 8032; Ed25519 has no nonce).
+;; produce the same 64 bytes (RFC 8032; the nonce is derived deterministically).
 (define (sign message secret)
   (unless (bytes? message)
     (raise-argument-error 'sign "bytes?" message))
