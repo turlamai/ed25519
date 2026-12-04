@@ -91,6 +91,8 @@ cofactorless 的，并拒绝小阶公钥。处理外部输入时请先检查类�
 
 ## 兼容性
 
+- 离线测试包含固定版本的 210 个 Wycheproof 用例（117 个有效、64 个无效、29 个策略相关）；错误长度检查参数异常，小阶公钥拒绝，混合阶公钥遵循 cofactorless 验签方程。这不意味着各 provider 的边界策略完全一致。
+
 - RFC 8032 §7.1 全部测试向量逐字节通过（公钥、签名、验签）。
 - 与 OpenSSL 3（`pkeyutl -rawin`）做了 1000+ 组随机交叉验证：
   Racket 签的消息 OpenSSL 验通过，OpenSSL 签的消息 Racket 验通过，
