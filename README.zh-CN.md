@@ -92,7 +92,7 @@ cofactorless 的，并拒绝小阶公钥。处理外部输入时请先检查类�
 安装包后可运行可重复的性能基准：
 
 ```sh
-racket -l ed25519-test/benchmark -m -- --samples 100 --warmup 10
+racket -l ed25519-test/benchmark -- --samples 100 --warmup 10
 ```
 
 使用固定测试数据，输出公钥推导、签名和验签的 p50/p95 实际耗时（毫秒）。
