@@ -61,7 +61,7 @@ to `main`.
 After installing the package, run:
 
 ```sh
-racket -l ed25519-test/benchmark -m -- --samples 100 --warmup 10
+racket -l ed25519-test/benchmark -- --samples 100 --warmup 10
 ```
 
 The tool reports wall-clock p50/p95 for derivation, signing and
