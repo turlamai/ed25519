@@ -29,4 +29,14 @@ what this implementation is validated against:
   - All RFC 8032 section 7.1 test vectors pass byte-for-byte.
   - A 1000+-case randomized cross-validation against OpenSSL 3
     (pkeyutl -rawin) confirms byte-identical signatures and mutual
-    verification (tests/cross-check.rkt).
+    verification (ed25519-test/cross-check.rkt).
+
+Third-party test data
+=====================
+
+ed25519-test/data/wycheproof-ed25519.rktd is derived from Project
+Wycheproof (Google and C2SP contributors), Apache License 2.0:
+https://github.com/C2SP/wycheproof/blob/c0cfeee0654850a5f407628a00381e6e685227cd/testvectors_v1/ed25519_test.json
+All 210 cases retain their original IDs, classifications, flags and hex
+inputs. The JSON was projected into a Racket datum for offline tests.
+Upstream source and contributor metadata remain available at the pinned URL.
