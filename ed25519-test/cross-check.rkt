@@ -30,9 +30,15 @@
 (define require-openssl (getenv "ED25519_CROSSCHECK_REQUIRE"))
 
 (define case-count
-  (or (let ([env (getenv "ED25519_CROSSCHECK_CASES")])
-        (and env (string->number env)))
-      1000))
+  (let ([env (getenv "ED25519_CROSSCHECK_CASES")])
+    (if env
+        (let ([n (string->number env)])
+          (unless (exact-positive-integer? n)
+            (error 'cross-check "ED25519_CROSSCHECK_CASES must be a positive integer"))
+          n)
+        1000)))
+(when (and require-openssl (< case-count 1000))
+  (error 'cross-check "required cross-check must run at least 1000 cases"))
 
 ;; Message length cycle: 1, 2, 31, 32, 63, 64, 1024 plus a random length
 ;; on every eighth case. Length 0 is absent on purpose: the OpenSSL CLI
@@ -52,9 +58,15 @@
     #:exists 'truncate))
 
 (define (run-cross-check openssl-path)
+  (define tmp-dir (make-temporary-file "ed25519-cross~a" 'directory))
+  (dynamic-wind
+    void
+    (lambda () (run-cross-check/in-directory openssl-path tmp-dir))
+    (lambda () (delete-directory/files tmp-dir))))
+
+(define (run-cross-check/in-directory openssl-path tmp-dir)
   (printf "cross-check against: ~a (~a)\n"
           openssl-path (openssl-version-string openssl-path))
-  (define tmp-dir (make-temporary-file "ed25519-cross~a" 'directory))
   (define msg-path (build-path tmp-dir "msg.bin"))
   (define sig-path (build-path tmp-dir "sig.bin"))
   (define key-path (build-path tmp-dir "key.pem"))
@@ -94,8 +106,12 @@
     (check-equal? sign-code 0
                   (format "case ~a: openssl sign exit code" i))
     (when (zero? sign-code)
-      (check-equal? (file->bytes sig-path) racket-sig
-                    (format "case ~a: signatures byte-identical" i)))
+      (define openssl-sig (file->bytes sig-path))
+      (check-equal? openssl-sig racket-sig
+                    (format "case ~a: signatures byte-identical" i))
+      (check-true (and (= (bytes-length openssl-sig) signature-length)
+                       (verify message openssl-sig public))
+                  (format "case ~a: Racket verifies OpenSSL signature" i)))
 
     ;; 3. OpenSSL verifies Racket's signature.
     (write-bytes-to sig-path racket-sig)
