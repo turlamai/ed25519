@@ -108,6 +108,16 @@ Correctness first, speed second: this is far slower than native providers
 and acceptable for license and update verification. The brief's CI budget
 (sign < 500 ms, verify < 250 ms) is met with a wide margin.
 
+Run the reproducible benchmark from an installed package:
+
+```sh
+racket -l ed25519-test/benchmark -m -- --samples 100 --warmup 10
+```
+
+It reports p50/p95 wall-clock milliseconds for key derivation, signing and
+verification using synthetic inputs. Compare results on the same host;
+these timings do not establish constant-time behavior.
+
 ## Compatibility
 
 - The offline test suite includes a pinned 210-case Project Wycheproof
