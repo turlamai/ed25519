@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Isolate shipped tests in the `ed25519-test` collection and declare their package dependencies.
+- Redact keypair printing and invalid seed diagnostics while retaining the existing constructor, matching and accessors.
+- Clarify verification contract failures and the security limitations in English, Chinese and Scribble documentation.
+
+### Added
+
+- Independent SHA-512 known-answer and padding/block-boundary tests.
+- Regression tests for keypair printing, malformed seeds and struct API compatibility.
+
 ## [0.1] - 2026-11-04
 
 ### Added
