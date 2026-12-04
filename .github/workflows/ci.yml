@@ -37,6 +37,9 @@ jobs:
         run: raco pkg install --auto --no-docs --name ed25519 --link
       - name: Test
         run: raco test -p ed25519
+      - name: Benchmark CLI smoke check
+        if: matrix.os == 'ubuntu-latest' && matrix.racket == '9.3'
+        run: racket -l ed25519-test/benchmark -- --samples 2 --warmup 0
       - name: Build documentation
         # Documentation is platform independent; retain Racket 9.0 + 9.3 checks.
         if: matrix.os == 'ubuntu-latest'
