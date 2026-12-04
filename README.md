@@ -8,7 +8,8 @@ tools.
 `ed25519` implements Ed25519 exactly as specified in
 [RFC 8032](https://www.rfc-editor.org/rfc/rfc8032) using only pure Racket
 bignum arithmetic. Signatures are byte-for-byte interoperable with OpenSSL 3,
-libsodium, and every other Ed25519 implementation.
+and other conforming Ed25519 implementations for valid signatures. Edge-case
+verification policies can differ between providers.
 
 ## Install
 
@@ -48,7 +49,7 @@ not a replacement for native cryptography:
    sign and verify without native dependencies.
 
 Verification of public data (update manifests, license proofs, signed
-attestations) is safe to do with this package everywhere. Production
+attestations) is the intended use of this package. Production
 *issuers* holding private keys should prefer a native provider; if they
 must use this package, see the security note below.
 
@@ -64,13 +65,19 @@ must use this package, see the security note below.
 | `verify message signature public` | `bytes? 64 bytes 32 bytes -> boolean?` |
 | `public-key-length` / `secret-key-length` / `signature-length` | `32` / `32` / `64` |
 
-`verify` never raises on untrusted input: tampered messages or signatures,
+For byte-string arguments of the required lengths, `verify` returns `#f`
+on cryptographic failure: tampered messages or signatures,
 wrong keys, non-canonical encodings (`y >= p`, non-canonical sign, points
 off the curve), non-canonical scalars (`S >= L`), and small-order public
 keys all return `#f`. Wrong argument types or lengths raise
-`exn:fail:contract`. Verification is cofactorless, matching OpenSSL 3.
+`exn:fail:contract`. Verification uses the cofactorless equation and rejects small-order public
+keys. Validate type and length before calling with untrusted data.
 
 ## Security
+
+- Keypairs use a redacted default printer; explicit accessors and reflection
+  still expose the seed. Invalid seed diagnostics omit the supplied value.
+  This is accidental-disclosure protection, not secure memory storage.
 
 - **Not constant time.** Racket bignum arithmetic leaks timing
   information. Do not use this package where attackers can measure
