@@ -40,6 +40,9 @@ jobs:
       - name: Benchmark CLI smoke check
         if: matrix.os == 'ubuntu-latest' && matrix.racket == '9.3'
         run: racket -l ed25519-test/benchmark -- --samples 2 --warmup 0
+      - name: Record benchmark baseline
+        if: matrix.os == 'ubuntu-latest' && matrix.racket == '9.3'
+        run: racket -l ed25519-test/benchmark -- --samples 100 --warmup 10
       - name: Build documentation
         # Documentation is platform independent; retain Racket 9.0 + 9.3 checks.
         if: matrix.os == 'ubuntu-latest'
@@ -74,3 +77,56 @@ jobs:
           ED25519_CROSSCHECK_REQUIRE: "1"
           ED25519_OPENSSL: /usr/bin/openssl
         run: raco test -p ed25519
+
+  release-v0-1-1:
+    # One-version release gate: never publishes from pull requests and
+    # does not automatically publish a later package version.
+    name: Publish v0.1.1 after full main CI
+    needs: [test, cross-check]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: release-v0.1.1
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Publish tested commit if not already released
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=v0.1.1
+          if ! grep -Fxq '(define version "0.1.1")' info.rkt; then
+            echo "Not the intended release version; skipping."
+            exit 0
+          fi
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "$tag already released; no changes."
+            exit 0
+          fi
+          main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$main_sha" != "$GITHUB_SHA" ]]; then
+            echo "Main advanced; let CI for the current main publish."
+            exit 0
+          fi
+          notes=$(mktemp)
+          trap 'rm -f "$notes"' EXIT
+          awk '/^## \[0\.1\.1\] - / {active=1; next} active && /^## \[/ {exit} active {print}' CHANGELOG.md > "$notes"
+          grep -q '^### Fixed' "$notes"
+          grep -q '^### Added' "$notes"
+          printf '\nSecurity: not constant time; not independently audited. Use a native provider for production private keys. See SECURITY.md.\n' >> "$notes"
+          # Refuse a preexisting orphan tag rather than retarget it.
+          if git ls-remote --exit-code origin "refs/tags/$tag" >/dev/null; then
+            echo "Tag exists without a release; manual inspection required." >&2
+            exit 1
+          else
+            status=$?
+            [[ "$status" == 2 ]] || exit "$status"
+          fi
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$tag" --notes-file "$notes"
